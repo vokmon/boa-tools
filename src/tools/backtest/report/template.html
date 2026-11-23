@@ -182,10 +182,45 @@
   .money-row .s { font-size: 13px; color: var(--muted); }
   .note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
   footer { margin-top: 48px; color: var(--muted); font-size: 12px; }
+  /* Grid items may shrink below their content, so wide tables scroll inside .table-wrap instead of widening the page */
+  .panel, .tile, .fact, .card { min-width: 0; }
   @media (max-width: 860px) {
     .tiles, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .end-cards { grid-template-columns: 1fr; }
-    .grid2, .cards { grid-template-columns: 1fr; }
+    .end-cards { grid-template-columns: minmax(0, 1fr); }
+    .grid2, .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Phones */
+  @media (max-width: 600px) {
+    body { font-size: 14px; }
+    main { padding: 12px 10px 48px; }
+    h2 { font-size: 18px; margin-top: 32px; flex-wrap: wrap; gap: 4px 10px; }
+    .panel { padding: 14px 12px; border-radius: 12px; }
+    .hero { padding: 16px 14px; border-radius: 14px; }
+    .hero h1 { font-size: 22px; }
+    .facts { gap: 8px; }
+    .fact { padding: 8px 10px; }
+    .fact .value { font-size: 15px; }
+    .tiles { gap: 8px; }
+    .tile .value { font-size: 20px; }
+    /* The switch is tall on a phone: let it scroll away instead of covering the page */
+    .switch { position: static; padding: 10px 12px; }
+    .bar-line { flex-direction: column; gap: 10px; }
+    .bar-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .bar-row > .bar-label { width: auto; }
+    .segmented { max-width: 100%; }
+    .lvl { padding: 6px 10px; }
+    .verdict { padding: 12px; }
+    .verdict-row { font-size: 14px; grid-template-columns: 22px 1fr; padding: 8px; }
+    th, td { padding: 7px 8px; font-size: 13px; }
+    table.compare td.setting-cell { min-width: 130px; }
+    .chain-choice, .hourlists { grid-template-columns: minmax(0, 1fr); }
+    .hours-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .verdict-line { grid-template-columns: auto auto; justify-content: space-between; }
+    .verdict-line .gauge { grid-column: 1 / -1; grid-row: 2; }
+    .split-bar .seg .seg-name { display: none; }
+    .money-row .v { font-size: 18px; }
+    .calendar .day { padding: 2px; min-height: 32px; font-size: 10px; }
+    .calendar .day .p { font-size: 10px; }
   }
 </style>
 </head>
