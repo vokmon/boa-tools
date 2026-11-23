@@ -15,19 +15,19 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@inquirer/prompts": "^8.7.4",
+    "@inquirer/prompts": "^8.8.1",
     "@libsql/client": "0.18.0",
     "@quadcode-tech/client-sdk-js": "1.3.26",
-    "@sentry/api": "^0.368.0",
-    "@wix/crm": "^1.0.1662",
-    "@wix/members": "^1.0.541",
-    "@wix/online-programs": "^1.0.232",
-    "@wix/pricing-plans": "^1.0.423",
-    "@wix/sdk": "^1.21.18",
+    "@sentry/api": "^2.16.0",
+    "@wix/crm": "^1.0.1718",
+    "@wix/members": "^1.0.553",
+    "@wix/online-programs": "^1.0.241",
+    "@wix/pricing-plans": "^1.0.454",
+    "@wix/sdk": "^1.21.19",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.3",
+    "@types/bun": "^1.4.5",
     "typescript": "^7.0.2"
   }
 }
