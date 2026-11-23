@@ -30,8 +30,8 @@ export class Progress {
 
   constructor(private readonly out: ProgressOutput = stderr) {}
 
-  title(text: string): void {
-    this.out.write(`\n🧪 ${text}\n${this.dim(RULE)}\n`);
+  title(text: string, icon = "🧪"): void {
+    this.out.write(`\n${icon} ${text}\n${this.dim(RULE)}\n`);
   }
 
   /** A numbered step: ① Data, ② Signals, ... */

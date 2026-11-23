@@ -1,8 +1,10 @@
+import { chunk, uniq } from "@/lib/collections";
 import { retry } from "@/lib/retry";
 import type { WixClient } from "./createWixClient";
 import type { WixOrder } from "./types";
 
 const PAGE_SIZE = 50;
+const MAX_IDS_PER_QUERY = 100;
 
 /** Wix Pricing Plans orders (the site's subscriptions). */
 export class PricingPlanOrdersService {
@@ -22,5 +24,27 @@ export class PricingPlanOrdersService {
 
   async listOrders(): Promise<WixOrder[]> {
     return Array.fromAsync(this.iterateOrders());
+  }
+
+  /** Orders of the given plans bought by the given members, any status. */
+  async listOrdersFor(memberIds: string[], planIds: string[]): Promise<WixOrder[]> {
+    const items: WixOrder[] = [];
+    for (const batch of chunk(uniq(memberIds), MAX_IDS_PER_QUERY)) {
+      for (let offset = 0; ; offset += PAGE_SIZE) {
+        const page = await retry(() => this.wix.orders.managementListOrders({ buyerIds: batch, planIds, limit: PAGE_SIZE, offset }), {
+          label: "Wix list orders",
+        });
+        const orders = page.orders ?? [];
+        items.push(...orders);
+        if (orders.length === 0 || offset + orders.length >= (page.pagingMetadata?.total ?? 0)) break;
+      }
+    }
+    return items;
+  }
+
+  /** An order made by the site, not paid online (free plans need no payment). Not retried: a write. */
+  async createOfflineOrder(planId: string, memberId: string): Promise<WixOrder | undefined> {
+    const response = await this.wix.orders.createOfflineOrder(planId, memberId);
+    return response.order;
   }
 }

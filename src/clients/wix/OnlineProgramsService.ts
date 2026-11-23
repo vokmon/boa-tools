@@ -1,3 +1,4 @@
+import { chunk, uniq } from "@/lib/collections";
 import { retry } from "@/lib/retry";
 import type { WixClient } from "./createWixClient";
 import type { WixParticipant, WixProgram } from "./types";
@@ -6,7 +7,7 @@ const PAGE_SIZE = 100;
 
 /** Wix Online Programs: the site's trainings and who took them. */
 export class OnlineProgramsService {
-  constructor(private readonly wix: Pick<WixClient, "participants" | "programs">) {}
+  constructor(private readonly wix: Pick<WixClient, "participants" | "programs" | "onlineProgramParticipants">) {}
 
   /** Every participation that finished its program, across all programs. */
   async listCompletedParticipants(): Promise<WixParticipant[]> {
@@ -34,5 +35,28 @@ export class OnlineProgramsService {
       items.push(...page.items);
     }
     return items;
+  }
+
+  /** Participations of the given members in one program, any status. */
+  async listParticipantsOf(programId: string, memberIds: string[]): Promise<WixParticipant[]> {
+    const items: WixParticipant[] = [];
+    for (const batch of chunk(uniq(memberIds), PAGE_SIZE)) {
+      let page = await retry(
+        () => this.wix.participants.queryParticipants().eq("programId", programId).in("memberId", batch).limit(PAGE_SIZE).find(),
+        { label: "Wix query participants" },
+      );
+      items.push(...page.items);
+      while (page.hasNext()) {
+        const current = page;
+        page = await retry(() => current.next(), { label: "Wix query participants" });
+        items.push(...page.items);
+      }
+    }
+    return items;
+  }
+
+  /** Sends the program's invitation to the members. Not retried: a write. */
+  async invite(programId: string, memberIds: string[]): Promise<void> {
+    await this.wix.onlineProgramParticipants.inviteParticipants(programId, { memberIds });
   }
 }
