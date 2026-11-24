@@ -1,3 +1,4 @@
+import { createInterface } from "node:readline";
 import { checkbox, confirm, input, select } from "@inquirer/prompts";
 
 /** Prompts render on stderr so stdout stays clean for report output. */
@@ -50,4 +51,24 @@ export async function chooseMany<T>(message: string, choices: Choice<T>[]): Prom
 /** Yes/no question; enter accepts the default. */
 export async function askYesNo(message: string, options: { default?: boolean } = {}): Promise<boolean> {
   return confirm({ message, default: options.default ?? false }, context);
+}
+
+/**
+ * Reads pasted lines until an empty line (or end of input), so a list can be pasted in one go,
+ * one item per line or several per line. Without a terminal it reads all of stdin.
+ */
+export async function askLines(message: string): Promise<string[]> {
+  const terminal = isInteractive();
+  if (terminal) process.stderr.write(`? ${message}\n`);
+  const rl = createInterface({ input: process.stdin, output: terminal ? process.stderr : undefined, terminal: false });
+  const lines: string[] = [];
+  try {
+    for await (const line of rl) {
+      if (terminal && line.trim() === "") break;
+      lines.push(line);
+    }
+  } finally {
+    rl.close();
+  }
+  return lines;
 }

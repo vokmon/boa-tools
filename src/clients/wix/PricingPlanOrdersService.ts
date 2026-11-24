@@ -43,8 +43,23 @@ export class PricingPlanOrdersService {
   }
 
   /** An order made by the site, not paid online (free plans need no payment). Not retried: a write. */
-  async createOfflineOrder(planId: string, memberId: string): Promise<WixOrder | undefined> {
-    const response = await this.wix.orders.createOfflineOrder(planId, memberId);
+  async createOfflineOrder(planId: string, memberId: string, options: { paid?: boolean } = {}): Promise<WixOrder | undefined> {
+    const response = await this.wix.orders.createOfflineOrder(planId, memberId, options.paid ? { paid: true } : undefined);
     return response.order;
+  }
+
+  async getOrder(orderId: string): Promise<WixOrder | undefined> {
+    const response = await retry(() => this.wix.orders.managementGetOrder(orderId), { label: "Wix get order" });
+    return response.order;
+  }
+
+  /** Moves the order's end later; payments are not affected. Not retried: a write. */
+  async postponeEndDate(orderId: string, endDate: Date): Promise<void> {
+    await this.wix.orders.postponeEndDate(orderId, endDate);
+  }
+
+  /** Ends the order now. Not retried: a write. */
+  async cancelOrder(orderId: string): Promise<void> {
+    await this.wix.orders.cancelOrder(orderId, "IMMEDIATELY");
   }
 }

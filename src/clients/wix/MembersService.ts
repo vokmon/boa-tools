@@ -1,3 +1,4 @@
+import { chunk, uniq } from "@/lib/collections";
 import { retry } from "@/lib/retry";
 import type { WixClient } from "./createWixClient";
 import type { WixMember } from "./types";
@@ -66,5 +67,18 @@ export class MembersService {
       { label: "Wix query members" },
     );
     return page.items[0];
+  }
+
+  /** Members per lower-cased login email; emails with no member are absent. */
+  async findByEmails(emails: Iterable<string>): Promise<Map<string, WixMember>> {
+    const result = new Map<string, WixMember>();
+    for (const batch of chunk(uniq([...emails].map((e) => e.trim().toLowerCase())), PAGE_SIZE)) {
+      const page = await retry(
+        () => this.wix.members.queryMembers({ fieldsets: ["FULL"] }).in("loginEmail", batch).limit(PAGE_SIZE).find(),
+        { label: "Wix query members" },
+      );
+      for (const member of page.items) if (member.loginEmail) result.set(member.loginEmail.toLowerCase(), member);
+    }
+    return result;
   }
 }

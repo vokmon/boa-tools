@@ -146,3 +146,39 @@ export function compactDays(keys: readonly string[]): string {
 export function formatDate(date: Date, timeZone: string): string {
   return formatDateTime(date, timeZone).slice(0, 10);
 }
+
+export type DurationUnit = "DAY" | "WEEK" | "MONTH" | "YEAR";
+
+export interface Duration {
+  count: number;
+  unit: DurationUnit;
+}
+
+/** Adds a duration in UTC calendar terms; a month from 31/01 lands on the last day of February. */
+export function addDuration(date: Date, duration: Duration): Date {
+  const d = new Date(date.getTime());
+  switch (duration.unit) {
+    case "DAY":
+      d.setUTCDate(d.getUTCDate() + duration.count);
+      return d;
+    case "WEEK":
+      d.setUTCDate(d.getUTCDate() + 7 * duration.count);
+      return d;
+    case "MONTH":
+    case "YEAR": {
+      const months = duration.unit === "YEAR" ? 12 * duration.count : duration.count;
+      const day = d.getUTCDate();
+      d.setUTCDate(1);
+      d.setUTCMonth(d.getUTCMonth() + months);
+      const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+      d.setUTCDate(Math.min(day, lastDay));
+      return d;
+    }
+  }
+}
+
+/** "1 month", "2 months", "7 days". */
+export function describeDuration(duration: Duration): string {
+  const unit = duration.unit.toLowerCase();
+  return `${duration.count} ${unit}${duration.count === 1 ? "" : "s"}`;
+}

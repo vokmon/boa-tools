@@ -17,6 +17,7 @@ bun test
 | `bun run follow-up-logins` | people who tried to sign in without a valid subscription and still have none | [README](src/tools/follow-up-logins/README.md) |
 | `bun run daily-results` | everyone who traded on a day: name, email, phone, WIN / LOSS and P/L | [README](src/tools/daily-results/README.md) |
 | `bun run onboard-signups` | give today's sign-ups the student roles, a Trial and the beginners' program; dry run first | [README](src/tools/onboard-signups/README.md) |
+| `bun run offline-sale` | promotion sales paid offline: plan for pasted emails, optionally doubled + 7 days, Trial cancelled | [README](src/tools/offline-sale/README.md) |
 | `bun run member-report` | every Wix member: last login, last training, plan, optional trade P/L | [README](src/tools/member-report/README.md) |
 | `bun run collect-candles` | 1-minute candles of every IQ Option asset into Turso (also runs daily on Supabase) | [README](src/tools/collect-candles/README.md) |
 | `bun run backtest` | replays the bot on the collected candles with settings files; report, AI brief | [README](src/tools/backtest/README.md) |

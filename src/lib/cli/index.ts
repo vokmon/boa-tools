@@ -1,4 +1,4 @@
-export { askParsed, askYesNo, chooseMany, chooseOne, isInteractive, type Choice } from "./prompt";
+export { askLines, askParsed, askYesNo, chooseMany, chooseOne, isInteractive, type Choice } from "./prompt";
 export { resolveFlag, resolveOption, type OptionSpec } from "./resolveOption";
 export { runCli } from "./runCli";
 export { UsageError } from "./UsageError";

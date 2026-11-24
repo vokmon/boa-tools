@@ -9,6 +9,7 @@
     "member-report": "bun src/tools/member-report/index.ts",
     "daily-results": "bun src/tools/daily-results/index.ts",
     "onboard-signups": "bun src/tools/onboard-signups/index.ts",
+    "offline-sale": "bun src/tools/offline-sale/index.ts",
     "collect-candles": "bun src/tools/collect-candles/index.ts",
     "backtest": "bun src/tools/backtest/index.ts",
     "typecheck": "tsc --noEmit",
