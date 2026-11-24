@@ -7,6 +7,9 @@ import type { OnlineProgramsService } from "@/clients/wix/OnlineProgramsService"
 import type { WixMember, WixOrder, WixParticipant, WixPlan } from "@/clients/wix/types";
 import { formatDateTime, type DateWindow } from "@/lib/date";
 import type { Progress, Task } from "@/lib/progress";
+import { describeError, describeMember } from "@/tools/shared/wixText";
+
+export { describeError };
 
 export interface OnboardingConfig {
   /** Site Member Access roles, by id (from the role's page in the dashboard). */
@@ -290,10 +293,6 @@ export class OnboardSignups {
   }
 }
 
-function describeMember(member: WixMember): string {
-  const name = [member.contact?.firstName, member.contact?.lastName].filter(Boolean).join(" ") || member.profile?.nickname || "(no name)";
-  return member.loginEmail ? `${name} <${member.loginEmail}>` : name;
-}
 
 function signedUpAt(member: WixMember, timeZone: string): string {
   return member._createdDate ? formatDateTime(new Date(member._createdDate), timeZone).slice(11) : "?";
@@ -308,14 +307,4 @@ function describeOrder(order: WixOrder | undefined, timeZone: string): string {
 function planDuration(plan: WixPlan): string {
   const d = plan.pricing?.singlePaymentForDuration ?? plan.pricing?.subscription?.cycleDuration;
   return d ? `${d.count ?? 1} ${String(d.unit ?? "").toLowerCase()}${(d.count ?? 1) === 1 ? "" : "s"}` : "no end";
-}
-
-/** Wix SDK errors often have an empty message and the reason in `details`. */
-export function describeError(error: unknown): string {
-  if (error instanceof Error && error.message.trim() && !error.message.trim().startsWith("{")) return error.message.trim();
-  const details = (error as { details?: { applicationError?: { code?: unknown; description?: string } } })?.details;
-  const app = details?.applicationError;
-  if (app) return [app.code, app.description].filter((x) => x !== undefined && x !== "").join(" ") || "Wix error";
-  if (details) return JSON.stringify(details).slice(0, 200);
-  return error instanceof Error ? error.message.slice(0, 200) : String(error);
 }
