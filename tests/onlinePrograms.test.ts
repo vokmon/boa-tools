@@ -25,3 +25,27 @@ describe("OnlineProgramsService.invite", () => {
     expect(calls[0]!.options.actionId).not.toBe(calls[1]!.options.actionId);
   });
 });
+
+describe("OnlineProgramsService.listInvitedMembers", () => {
+  test("asks only for pending invitations of the given members, and pages through them", async () => {
+    const calls: unknown[] = [];
+    const pageOf = (from: number, count: number) => Array.from({ length: count }, (_, i) => ({ member: { _id: `m${from + i}` } }));
+    const wix = {
+      onlineProgramParticipants: {
+        queryParticipants: async (programId: string, options: { filter?: unknown; paging?: { offset?: number } }) => {
+          calls.push({ programId, ...options });
+          return { participants: options.paging?.offset ? pageOf(100, 2) : pageOf(0, 100) };
+        },
+      },
+    };
+    const service = new OnlineProgramsService(wix as unknown as ConstructorParameters<typeof OnlineProgramsService>[0]);
+
+    const invited = await service.listInvitedMembers("program-1", ["m0", "m0", "m1"]);
+
+    expect(invited.size).toBe(102);
+    expect(calls).toEqual([
+      { programId: "program-1", filter: { memberIds: ["m0", "m1"], states: ["INVITED"] }, paging: { limit: 100, offset: 0 } },
+      { programId: "program-1", filter: { memberIds: ["m0", "m1"], states: ["INVITED"] }, paging: { limit: 100, offset: 100 } },
+    ]);
+  });
+});

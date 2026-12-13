@@ -55,6 +55,30 @@ export class OnlineProgramsService {
     return items;
   }
 
+  /**
+   * Members of the given ones with a pending invitation to the program. Invitations are not in the
+   * participants list above until accepted; only the program-participants API shows them.
+   */
+  async listInvitedMembers(programId: string, memberIds: string[]): Promise<Set<string>> {
+    const invited = new Set<string>();
+    for (const batch of chunk(uniq(memberIds), PAGE_SIZE)) {
+      for (let offset = 0; ; offset += PAGE_SIZE) {
+        const page = await retry(
+          () =>
+            this.wix.onlineProgramParticipants.queryParticipants(programId, {
+              filter: { memberIds: batch, states: ["INVITED"] },
+              paging: { limit: PAGE_SIZE, offset },
+            }),
+          { label: "Wix query program invitations" },
+        );
+        const participants = page.participants ?? [];
+        for (const p of participants) if (p.member?._id) invited.add(p.member._id);
+        if (participants.length < PAGE_SIZE) break;
+      }
+    }
+    return invited;
+  }
+
   /** Sends the program's invitation to the members. Not retried: a write. Wix requires a GUID actionId on every call. */
   async invite(programId: string, memberIds: string[]): Promise<void> {
     await this.wix.onlineProgramParticipants.inviteParticipants(programId, { memberIds, actionId: crypto.randomUUID() });

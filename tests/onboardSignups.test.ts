@@ -17,7 +17,7 @@ interface Writes {
   invites: string[];
 }
 
-function setup(overrides: Partial<{ hasRole: string[]; orders: WixOrder[]; participants: WixParticipant[]; failRole: string; noRoles: boolean; nobody: boolean }> = {}) {
+function setup(overrides: Partial<{ hasRole: string[]; orders: WixOrder[]; participants: WixParticipant[]; invited: string[]; failRole: string; noRoles: boolean; nobody: boolean }> = {}) {
   const writes: Writes = { roles: [], orders: [], invites: [] };
   const deps: OnboardDependencies = {
     members: {
@@ -72,6 +72,10 @@ function setup(overrides: Partial<{ hasRole: string[]; orders: WixOrder[]; parti
         { _id: "p-th", description: { title: "บทเรียนสำหรับผู้เริ่มต้น" } },
       ],
       listParticipantsOf: async (programId) => (overrides.participants ?? []).filter((p) => p.programId === programId),
+      listInvitedMembers: async (programId, memberIds) => {
+        expect(programId).toBe("p-th");
+        return new Set((overrides.invited ?? []).filter((id) => memberIds.includes(id)));
+      },
       invite: async (programId, memberIds) => {
         writes.invites.push(`${memberIds.join(",")}:${programId}`);
       },
@@ -121,6 +125,14 @@ describe("onboard-signups", () => {
     expect(totalFailures(summary)).toBe(0);
   });
 
+  test("a pending invitation counts as already in the program, so nobody is invited twice", async () => {
+    const { writes, run, output } = setup({ invited: ["b"] });
+    const summary = await run(false);
+    expect(writes.invites).toEqual(["a:p-th"]);
+    expect(summary.program).toEqual({ done: 1, already: 1, failed: 0 });
+    expect(output()).toContain("⏭️  📚 บทเรียนสำหรับผู้เริ่มต้น: already invited, waiting for them to accept");
+  });
+
   test("a failed write is reported and the rest still runs", async () => {
     const { writes, run, output } = setup({ failRole: "b:r-student" });
     const summary = await run(false);
@@ -149,7 +161,7 @@ describe("onboard-signups", () => {
       roles: { assignRoles: async (id, roleIds) => roleIds.map((roleId) => (assigned.push(`${id}:${roleId}`), { roleId, status: "assigned" as const })) },
       plans: { listPlans: async () => [] },
       orders: { listOrdersFor: async () => [], createOfflineOrder: async () => undefined },
-      programs: { listPrograms: async () => [], listParticipantsOf: async () => [], invite: async () => {} },
+      programs: { listPrograms: async () => [], listParticipantsOf: async () => [], listInvitedMembers: async () => new Set<string>(), invite: async () => {} },
     });
     const progress = new Progress({ write: () => {}, isTTY: false });
     await expect(missing.run({ window: day.window, dayLabel: day.label, timeZone: "Asia/Bangkok", dryRun: false, config, progress })).rejects.toThrow(

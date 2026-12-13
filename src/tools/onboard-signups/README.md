@@ -30,7 +30,7 @@ After a dry run in a terminal it asks "Apply these N changes now?"; yes runs it 
    🎭 Roles (Site Member Access)   ✅ Student, Student OTC
    🎟️  Plan                         ✅ Trial (7 days)
    📚 Online program               ✅ บทเรียนสำหรับผู้เริ่มต้น
-③ What they already have           ✅ 25 Trial orders, 14 in the program
+③ What they already have           ✅ 25 Trial orders, 14 in the program, 2 invited
 ④ Members (dry run)
    👤 [6/24] Name <email> · signed up 14:31
       💭 🎭 role Student: would assign (skipped by the site if already there)
@@ -49,7 +49,8 @@ Rules:
 - The day is the local day in `--tz` (default Asia/Bangkok).
 - Only approved members are set up; pending or blocked ones are listed (⚠️) and left alone.
 - "Already has Trial" is any Trial order, whatever its status (active, ended or canceled).
-- "Already in the program" is any participation (joined, completed, left, removed...).
+- "Already in the program" is any participation (joined, completed, left, removed...) or a pending
+  invitation they have not accepted yet, so nobody is invited twice.
 - Roles are set by id, the plan and program by the names shown in the Wix dashboard
   (`ONBOARDING` in `src/config/constants.ts`). If one is missing the run stops before any change.
 - A failed change (❌) is shown with Wix's reason; the rest still runs and the exit code is 1.

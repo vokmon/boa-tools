@@ -25,7 +25,7 @@ export interface OnboardDependencies {
   roles?: RoleAssigner;
   plans: Pick<PlansService, "listPlans">;
   orders: Pick<PricingPlanOrdersService, "listOrdersFor" | "createOfflineOrder">;
-  programs: Pick<OnlineProgramsService, "listPrograms" | "listParticipantsOf" | "invite">;
+  programs: Pick<OnlineProgramsService, "listPrograms" | "listParticipantsOf" | "listInvitedMembers" | "invite">;
 }
 
 export interface OnboardOptions {
@@ -130,9 +130,10 @@ export class OnboardSignups {
     progress.step("What they already have");
     const reading = progress.task("📥", "Trial orders and program participants");
     const ids = approved.map((m) => m._id!);
-    const [orders, participants] = await Promise.all([
+    const [orders, participants, invited] = await Promise.all([
       this.deps.orders.listOrdersFor(ids, [targets.plan.id]),
       this.deps.programs.listParticipantsOf(targets.program.id, ids),
+      this.deps.programs.listInvitedMembers(targets.program.id, ids),
     ]);
     const trialByMember = new Map<string, WixOrder>();
     for (const order of orders) {
@@ -141,7 +142,7 @@ export class OnboardSignups {
     }
     const participantByMember = new Map<string, WixParticipant>();
     for (const p of participants) if (p.memberId && p.programId === targets.program.id) participantByMember.set(p.memberId, p);
-    reading.done(`${orders.length} Trial orders, ${participants.length} in the program`);
+    reading.done(`${orders.length} Trial orders, ${participants.length} in the program, ${invited.size} invited`);
 
     progress.step(dryRun ? "Members (dry run)" : "Members");
     for (const [index, member] of approved.entries()) {
@@ -163,8 +164,10 @@ export class OnboardSignups {
 
       const participant = participantByMember.get(id);
       outcomes.push(await this.step(task, summary.program, dryRun, {
-        has: participant !== undefined,
-        already: `📚 ${targets.program.title}: already in (${participant?.enrollmentStatus ?? "?"}, ${participant?.progressStatus ?? "?"})`,
+        has: participant !== undefined || invited.has(id),
+        already: participant
+          ? `📚 ${targets.program.title}: already in (${participant.enrollmentStatus ?? "?"}, ${participant.progressStatus ?? "?"})`
+          : `📚 ${targets.program.title}: already invited, waiting for them to accept`,
         would: `📚 ${targets.program.title}: would invite`,
         done: `📚 ${targets.program.title}: invited`,
         failed: `📚 ${targets.program.title}`,
