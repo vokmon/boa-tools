@@ -16,15 +16,15 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@inquirer/prompts": "^8.8.1",
+    "@inquirer/prompts": "^9.0.0",
     "@libsql/client": "0.18.0",
     "@quadcode-tech/client-sdk-js": "1.3.26",
-    "@sentry/api": "^2.16.0",
-    "@wix/crm": "^1.0.1718",
-    "@wix/members": "^1.0.553",
-    "@wix/online-programs": "^1.0.241",
-    "@wix/pricing-plans": "^1.0.454",
-    "@wix/sdk": "^1.21.19",
+    "@sentry/api": "^3.35.0",
+    "@wix/crm": "^1.0.1744",
+    "@wix/members": "^1.0.605",
+    "@wix/online-programs": "^1.0.264",
+    "@wix/pricing-plans": "^1.0.473",
+    "@wix/sdk": "^1.21.20",
     "zod": "^4.6.7"
   },
   "devDependencies": {

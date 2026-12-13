@@ -31,7 +31,7 @@ export class MessageTimeseriesService {
     const totals = new Map<number, number>();
     for (const dataset of options.datasets) {
       for (const bucket of await this.timeseries(dataset, `message:*${text}*`, options)) {
-        totals.set(bucket.timestamp, (totals.get(bucket.timestamp) ?? 0) + bucket.value);
+        totals.set(bucket.timestamp, (totals.get(bucket.timestamp) ?? 0) + (bucket.value ?? 0));
       }
     }
     return [...totals]
@@ -45,7 +45,7 @@ export class MessageTimeseriesService {
       path: { organization_id_or_slug: this.org },
       query: {
         dataset,
-        yAxis: "count()",
+        yAxis: ["count()"],
         query,
         interval: options.intervalSeconds ?? 3600,
         project: [...options.projectIds],
