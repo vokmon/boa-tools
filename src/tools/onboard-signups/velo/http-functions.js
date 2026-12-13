@@ -1,10 +1,13 @@
-// Paste into your Wix site: Dev Mode → Backend → http-functions.js (add to it if the file exists).
-// Exposes POST https://www.boacademyth.com/_functions/assignRoles for bun run onboard-signups.
+// Paste into your Wix site: Dev Mode → Backend → http-functions.js (add to it if the file exists,
+// keeping a single import line from 'wix-http-functions'), then Publish.
+// Exposes POST https://www.boacademyth.com/_functions/assignRoles for bun run onboard-signups, and
+// GET /_functions/ping to check the file loads (expect {"ok":true}).
 // Secret: Wix dashboard → Developer Tools → Secrets Manager → add BOA_TOOLS_SECRET (same value as
 // WIX_ROLES_FUNCTION_SECRET in .env). Only the two student roles below can be assigned.
-import { ok, forbidden, badRequest } from 'wix-http-functions';
-import { authorization } from 'wix-members-backend';
-import { getSecret } from 'wix-secrets-backend';
+// wix-secrets-backend and wix-members-backend are loaded inside the function: imported at the top
+// they broke the whole file on this site (MODULE_LOAD_ERROR, every function answered 500). Loaded
+// here, a failure comes back as a readable error instead.
+import { ok, forbidden, badRequest, serverError } from 'wix-http-functions';
 
 const ALLOWED_ROLES = [
   'efb67ef6-e466-4f17-a477-5bba988dc807', // Student
@@ -13,8 +16,29 @@ const ALLOWED_ROLES = [
 
 const json = (body) => ({ headers: { 'Content-Type': 'application/json' }, body });
 
+export function get_ping() {
+  return ok(json({ ok: true }));
+}
+
 export async function post_assignRoles(request) {
-  const secret = await getSecret('BOA_TOOLS_SECRET');
+  let getSecret, authorization;
+  try {
+    ({ getSecret } = await import('wix-secrets-backend'));
+  } catch (e) {
+    return serverError(json({ error: 'cannot load wix-secrets-backend', detail: String((e && e.message) || e) }));
+  }
+  try {
+    ({ authorization } = await import('wix-members-backend'));
+  } catch (e) {
+    return serverError(json({ error: 'cannot load wix-members-backend', detail: String((e && e.message) || e) }));
+  }
+
+  let secret;
+  try {
+    secret = await getSecret('BOA_TOOLS_SECRET');
+  } catch (e) {
+    return serverError(json({ error: 'cannot read BOA_TOOLS_SECRET', detail: String((e && e.message) || e) }));
+  }
   if (!secret || request.headers['x-boa-secret'] !== secret) return forbidden(json({ error: 'forbidden' }));
 
   let input;

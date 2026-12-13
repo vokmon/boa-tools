@@ -74,6 +74,11 @@ function on the site for that part. Until it is set up, roles are skipped (⚠�
    WIX_ROLES_FUNCTION_URL=https://www.boacademyth.com/_functions/assignRoles
    WIX_ROLES_FUNCTION_SECRET=<the same value>
    ```
+4. Check it: `curl https://www.boacademyth.com/_functions/ping` answers `{"ok":true}`, and
+   `curl -X POST https://www.boacademyth.com/_functions/assignRoles -d '{}'` answers 403. A 500 on
+   every function means `http-functions.js` fails to load (the response header
+   `x-wix-code-user-error-details` says `MODULE_LOAD_ERROR`): check it has a single import line from
+   `wix-http-functions` and was published.
 
 Wix cannot show from outside who already has a custom role, so the dry run lists the roles it would
 ask for; in the live run the site answers per role ✅ assigned, ⏭️ already had it, or ❌ failed.
