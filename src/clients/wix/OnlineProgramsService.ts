@@ -55,8 +55,8 @@ export class OnlineProgramsService {
     return items;
   }
 
-  /** Sends the program's invitation to the members. Not retried: a write. */
+  /** Sends the program's invitation to the members. Not retried: a write. Wix requires a GUID actionId on every call. */
   async invite(programId: string, memberIds: string[]): Promise<void> {
-    await this.wix.onlineProgramParticipants.inviteParticipants(programId, { memberIds });
+    await this.wix.onlineProgramParticipants.inviteParticipants(programId, { memberIds, actionId: crypto.randomUUID() });
   }
 }
